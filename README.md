@@ -1,28 +1,30 @@
-# Rossmann Store Sales Analytics & Forecasting Project
+# Rossmann Retail Sales Analytics Project
 
-## 🏗️ Data Warehouse Architecture
+An end-to-end retail analytics project built to analyze sales performance, promotion effectiveness, and store-level performance using SQL Server and Power BI.
+
+The project transforms raw retail data into a business-ready analytical model through a structured ETL pipeline and delivers interactive dashboards for business analysis and decision support.
+
+---
+
+# 🏗️ Data Warehouse Architecture
 
 This project implements a layered Data Warehouse architecture using SQL Server and follows a Medallion approach:
 
-```
-Stage → Bronze → Silver → Gold → Power BI
-```
 
-Each layer has a specific responsibility to ensure data quality, scalability, and analytical readiness.
+Each layer has a dedicated responsibility to improve data quality, maintain scalability, and provide reliable analytical data for BI reporting.
 
 ---
 
 # 🥉 Stage Layer
 
-The Stage layer is responsible for raw data ingestion from CSV files.
+The Stage layer is responsible for raw data ingestion from CSV source files.
 
 Key characteristics:
 
-* Raw ingestion layer
-* All columns stored as `NVARCHAR`
-* Designed for schema flexibility and fault-tolerant loading
-* Handles inconsistent CSV structures
-* Preserves original source data before transformation
+- Raw data ingestion layer
+- Flexible schema handling
+- Original source data preservation
+- Designed for controlled data loading before transformation
 
 ---
 
@@ -30,297 +32,366 @@ Key characteristics:
 
 The Bronze layer stores structured raw data after initial ingestion.
 
-Key characteristics:
+Key activities:
 
-* Strong data typing applied (`INT`, `BIT`, `DATE`, `DECIMAL`, etc.)
-* Basic cleaning and type conversion applied
-* Source data preserved in a structured format
-* Uses `TRY_CAST` for safe data conversion
-* Provides reliable input for downstream transformations
+- Data type conversion
+- Basic validation
+- Source data preservation
+- Safe data transformation using `TRY_CAST`
+
+Applied data types include:
+
+- INT
+- BIT
+- DATE
+- DECIMAL
+- VARCHAR
 
 ---
 
 # ⚪ Silver Layer
 
-The Silver layer performs data cleaning, validation, and standardization.
+The Silver layer performs data cleaning, validation, and business rule implementation.
 
 Main activities:
 
-* Data quality checks
-* Handling missing values
-* Removal of invalid records
-* Standardization of categorical attributes
-* Business rule implementation
+- Data quality checks
+- Missing value handling
+- Invalid record filtering
+- Categorical standardization
+- Business rule enforcement
 
-Examples:
+---
 
-### Sales Data Cleaning
+## Sales Data Cleaning
 
-* Removed records where:
+Invalid sales records were removed:
 
-  * Store was open (`IsOpen = 1`)
-  * Sales value was zero
+- Store was open (`IsOpen = 1`)
+- Sales value was zero
 
-* Retained records where:
+Valid non-operational records were retained:
 
-  * Store was closed (`IsOpen = 0`)
-  * Sales value was zero
+- Store was closed (`IsOpen = 0`)
+- Sales value was zero
 
-because these records represent valid non-operational days.
+These records represent legitimate closed-store days.
 
-### Standardization Examples
+---
 
-Store attributes:
+## Standardization Examples
 
-* Store Type:
+### Store Type
 
-  * Type A
-  * Type B
-  * Type C
-  * Type D
+Standardized values:
 
-Assortment:
+- Type A
+- Type B
+- Type C
+- Type D
 
-* Basic
-* Extra
-* Extended
+### Assortment
 
-Holiday information:
+Standardized values:
 
-* No Holiday
-* Public Holiday
-* Easter Holiday
-* Christmas Holiday
+- Basic
+- Extra
+- Extended
+
+### Holiday Classification
+
+Standardized categories:
+
+- No Holiday
+- Public Holiday
+- Easter Holiday
+- Christmas Holiday
 
 ---
 
 # 🟡 Gold Layer
 
-The Gold layer contains business-ready analytical tables designed for BI reporting.
+The Gold layer contains business-ready analytical tables designed for Power BI reporting.
 
-The final star schema consists of:
+The final model follows a Star Schema:
 
-```
-              Dim_Date
-                  |
-                  |
-Dim_Store ---- Fact_Sales
-```
-
-## Dimension Tables
-
-### Dim_Date
-
-Contains calendar attributes:
-
-* Date
-* Year
-* Quarter
-* Month
-* ISO Week Number
-* Day information
-* Weekend indicator
-
-### Dim_Store
-
-Contains store-level information:
-
-* Store type
-* Assortment
-* Competition information
-* Promotion configuration
-
-## Fact Table
-
-### Fact_Sales
-
-Contains daily transactional information:
-
-* Sales
-* Customers
-* Promotions
-* Holiday indicators
-
-Primary key:
-
-```
-(Store, SalesDate)
-```
 
 ---
 
-# 📦 Data Domains
+# Dimension Tables
 
-## Store Domain
+## Dim_Date
 
-Contains store-level metadata:
+Contains calendar attributes:
 
-* Store characteristics
-* Competition details
-* Promotion configuration
+- Date
+- Year
+- Quarter
+- Month
+- ISO Week Number
+- Day information
+- Weekend indicator
 
-## Sales Domain
+---
 
-Contains transactional sales information:
+## Dim_Store
 
-* Daily sales
-* Customer count
-* Promotion activities
-* Holiday effects
+Contains store-level attributes:
+
+- Store type
+- Assortment
+- Competition information
+- Promotion configuration
+
+---
+
+# Fact Table
+
+## Fact_Sales
+
+Contains daily retail transactions:
+
+- Sales
+- Customers
+- Promotion indicators
+- Holiday indicators
+
+Primary Key:
+
+---
+
+# 📦 Analytical Domains
+
+## Sales Analytics
+
+Analyzes:
+
+- Sales trends over time
+- Monthly performance
+- Year-over-Year growth
+- Month-over-Month growth
+- Sales contribution by store type
+
+---
+
+## Promotion Analytics
+
+Analyzes:
+
+- Promotion effectiveness
+- Promotion lift
+- Promo vs Non-Promo performance
+- Promo2 participation impact
+
+---
+
+## Store Performance Analytics
+
+Analyzes:
+
+- Store type performance
+- Sales efficiency
+- Customer volume
+- Customer value
+- Top-performing stores
 
 ---
 
 # ⚙️ ETL Process
 
-The pipeline is implemented using SQL Server Stored Procedures.
+The ETL pipeline is implemented using SQL Server Stored Procedures.
 
 Workflow:
 
 1. Load raw CSV files using `BULK INSERT`
-2. Store raw data in Stage layer
-3. Convert and structure data into Bronze layer
-4. Apply cleaning and validation rules in Silver layer
+2. Store source data in Stage layer
+3. Transform data into Bronze layer
+4. Apply cleaning rules in Silver layer
 5. Standardize business attributes
 6. Load analytical tables into Gold layer
-7. Track row counts after each loading step
-8. Measure execution time
-9. Handle failures using `TRY...CATCH`
-10. Maintain re-runnable ETL execution
+7. Validate loading results
+8. Track row counts
+9. Measure execution time
+10. Handle failures using `TRY...CATCH`
+11. Maintain re-runnable ETL execution
 
 ---
 
 # ETL Challenges & Solutions
 
-## Handling Quoted Values in Source CSV Files
+## Handling Source CSV Inconsistencies
 
-Some source CSV files contained quoted values that caused parsing issues during ingestion.
+Some source files contained formatting issues affecting ingestion.
 
 Solution:
 
-* Raw files were first loaded into staging tables.
-* Data was reviewed before transformation.
-* Stage layer provided better control over ingestion.
-
----
-
-## Data Quality Management
-
-Implemented checks for:
-
-* Duplicate records
-* Missing key values
-* Invalid sales records
-* Referential integrity
-* Standardized categorical values
+- Used a staging layer for controlled ingestion
+- Preserved raw data before transformation
+- Applied validation during downstream processing
 
 ---
 
 # 🧹 Data Cleaning & Standardization
 
-Implemented transformations include:
+Implemented transformations:
 
-* Removal of unwanted characters
-* NULL handling
-* Boolean normalization
-* Categorical standardization
-* Safe data type conversion using `TRY_CAST`
-* Business rule enforcement
+- NULL handling
+- Character cleaning
+- Boolean normalization
+- Categorical standardization
+- Safe type conversion
+- Business rule implementation
 
 ---
 
 # 📊 Data Quality Validation
 
-The Gold layer was validated before BI consumption.
+Before Power BI consumption, the Gold layer was validated through:
 
-Validation checks:
+## Row Count Validation
 
-### Row Count Validation
+Compared records between transformation layers.
 
-Compared Silver and Gold record counts.
-
-### Primary Key Validation
+## Primary Key Validation
 
 Verified:
 
-* Unique Store records
-* Unique `(Store, SalesDate)` combinations
+- Unique store records
+- Unique `(Store, SalesDate)` combinations
 
-### NULL Validation
+## NULL Validation
 
-Checked critical columns:
+Checked critical fields:
 
-* Store
-* SalesDate
-* Sales
-* Customers
+- Store
+- SalesDate
+- Sales
+- Customers
 
-### Referential Integrity
+## Referential Integrity
 
-Validated:
+Validated relationships:
 
-* Fact Sales → Dim Store
-* Fact Sales → Dim Date
+- Fact Sales → Dim Store
+- Fact Sales → Dim Date
 
-### Business Rule Validation
+## Business Rule Validation
 
 Confirmed:
 
-* No open stores with zero sales
-* Closed-store zero sales records correctly retained
+- No open stores with zero sales
+- Closed-store zero sales records correctly maintained
 
 ---
 
-# 📈 Business Use Cases
+# 📈 Power BI Analytics
 
-The final analytical dataset enables:
-
-* Sales performance analysis
-* Store benchmarking
-* Promotion effectiveness analysis
-* Holiday impact analysis
-* Time-based trend analysis
-* Forecasting model preparation
+The analytical model was used to build interactive dashboards:
 
 ---
 
-# 🧠 Skills Demonstrated
+## Executive Overview
 
-* SQL Server
-* Advanced SQL Querying
-* ETL Pipeline Design
-* Medallion Architecture
-* Data Warehousing Concepts
-* Stored Procedure Development
-* Data Cleaning & Transformation
-* Data Quality Validation
-* Star Schema Modeling
-* BI Data Preparation
-* Logging and Monitoring
+Provides high-level business performance monitoring:
+
+- Total Sales
+- Total Customers
+- Active Stores
+- Sales Trends
+- Store Type Contribution
+
+---
+
+## Sales Analysis
+
+Focuses on sales behavior:
+
+- Monthly Sales Trend
+- YoY Growth
+- MoM Growth
+- Sales Contribution Analysis
+
+---
+
+## Promotion Analysis
+
+Evaluates promotional effectiveness:
+
+- Promotion Lift
+- Promotion Performance Over Time
+- Promo vs Non-Promo Analysis
+- Promo2 Participation Analysis
+
+---
+
+## Store Performance Analysis
+
+Analyzes store efficiency:
+
+- Store Type Performance Comparison
+- Average Sales per Store
+- Average Customers per Store
+- Average Sales per Customer
+- Top Performing Stores
+
+---
+
+# 🧠 Business Insights
+
+The project enables analysis of questions such as:
+
+- Which store types generate the highest sales?
+- Are high-performing stores driven by customer volume or customer spending?
+- Do promotions significantly improve sales performance?
+- Does Promo2 participation lead to better store performance?
+- Which stores contribute the most to overall revenue?
+
+---
+
+# 🛠️ Skills Demonstrated
+
+- SQL Server
+- Advanced SQL Querying
+- ETL Pipeline Development
+- Medallion Architecture
+- Data Warehousing Concepts
+- Stored Procedure Development
+- Data Cleaning & Transformation
+- Data Quality Validation
+- Star Schema Modeling
+- Power BI Dashboard Development
+- DAX Measures
+- Business Analytics
 
 ---
 
 # 🔮 Future Enhancements
 
-Planned improvements:
+Potential improvements:
 
-* Power BI dashboard development
-* Advanced KPI modeling
-* Sales forecasting models
-* Incremental loading strategy
-* Automated pipeline scheduling
+- Sales forecasting model
+- Advanced predictive analytics
+- Incremental loading strategy
+- Automated ETL scheduling
+- Additional business scenarios and what-if analysis
 
 ---
 
 # 📌 Key Design Principles
 
-* Separation of raw and analytical data layers
-* Clear responsibility for each ETL layer
-* Fault-tolerant ingestion design
-* Re-runnable pipelines
-* Business-ready analytical modeling
+- Separation of raw, transformation, and analytical layers
+- Clear responsibility for each ETL stage
+- Reliable and re-runnable data pipelines
+- Business-oriented analytical modeling
+- Data-driven decision support
 
 ---
 
 # 📂 Dataset
 
-Rossmann Store Sales Dataset
+**Rossmann Store Sales Dataset**
+
+Source:
+
+Kaggle – Rossmann Store Sales
+
